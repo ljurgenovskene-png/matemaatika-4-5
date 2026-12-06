@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koostöö ja grupiga liitumine</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fff3dc;margin:0;color:#243447}
+header{background:#244b65;color:white;padding:22px;text-align:center}
+main{max-width:850px;margin:25px auto;padding:20px}
+.card{background:white;padding:30px;border-radius:20px;box-shadow:0 4px 15px #0002}
+button{display:block;width:100%;padding:18px;margin:12px 0;border:2px solid #ddd;border-radius:12px;background:#f5f7fa;font-size:21px;cursor:pointer;text-align:left;color:#243447}
+button:hover{background:#e5edf5}
+button.correct{background:#c9efcc;border-color:#388e3c}
+button.wrong{background:#ffd5d5;border-color:#c62828}
+button:disabled{opacity:1;cursor:default}
+#next{background:#244b65;color:white;text-align:center}
+#feedback{font-size:22px;font-weight:bold}
+#question{font-size:26px}
+#progress{color:#64748b;font-size:18px}
+#emoji{font-size:60px;text-align:center}
+a{display:inline-block;margin-bottom:20px;color:#244b65;font-weight:bold;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🤝 Koostöö ja grupiga liitumine</h1>
+<p>Loe olukorda ja vali õige vastus!</p>
+</header>
+<main>
+<a href="index.html">← Tagasi avalehele</a>
+<div class="card">
+<div id="progress"></div>
+<div id="emoji"></div>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback" aria-live="polite"></p>
+<button id="next" onclick="nextQuestion()" hidden>Järgmine küsimus →</button>
+</div>
+</main>
+<script>
+const questions=[
+{
+emoji:"👋",
+q:"Lapsed mängivad koos. Sa tahad ka mängida. Mida sa ütled?",
+a:["Minge ära!","Kas ma võin ka mängida?","Mina otsustan kõik!"],
+correct:1,
+why:"Küsi viisakalt, kas saad grupiga liituda."
+},
+{
+emoji:"👂",
+q:"Sinu grupikaaslane räägib. Mida sa teed?",
+a:["Kuulan teda.","Segan vahele.","Hakkan kõva häälega rääkima."],
+correct:0,
+why:"Hea grupikaaslane kuulab teisi."
+},
+{
+emoji:"🎨",
+q:"Teete koos plakatit. Kuidas jagate ülesanded?",
+a:["Üks laps teeb kõik.","Keegi ei tee midagi.","Igaüks saab oma ülesande."],
+correct:2,
+why:"Koostöös on igaühel oma ülesanne."
+},
+{
+emoji:"💬",
+q:"Sõbral on teistsugune arvamus. Mida sa teed?",
+a:["Naeran tema üle.","Kuulan tema arvamust.","Ütlen, et ta peab vait olema."],
+correct:1,
+why:"Austa ka teiste arvamusi."
+},
+{
+emoji:"🙋",
+q:"Sa ei oska oma ülesannet teha. Mida sa teed?",
+a:["Palun abi.","Lõhun teiste töö.","Lähen ära."],
+correct:0,
+why:"Abi küsimine aitab teha koostööd."
+},
+{
+emoji:"⭐",
+q:"Mida tähendab vastutus grupis?",
+a:["Teised teevad minu töö.","Teen ainult seda, mida tahan.","Teen oma ülesande korralikult."],
+correct:2,
+why:"Igaüks vastutab oma ülesande eest."
+}
+];
+let current=0,score=0;
+function show(){
+const item=questions[current];
+document.getElementById("progress").textContent="Küsimus "+(current+1)+" / "+questions.length;
+document.getElementById("emoji").textContent=item.emoji;
+document.getElementById("question").textContent=item.q;
+document.getElementById("feedback").textContent="";
+document.getElementById("next").hidden=true;
+const box=document.getElementById("answers");
+box.innerHTML="";
+item.a.forEach((answer,i)=>{
+const b=document.createElement("button");
+b.textContent=answer;
+b.onclick=()=>check(i);
+box.appendChild(b);
+});
+}
+function check(i){
+const item=questions[current];
+const buttons=document.querySelectorAll("#answers button");
+buttons.forEach(b=>b.disabled=true);
+buttons[item.correct].classList.add("correct");
+if(i===item.correct){
+score++;
+document.getElementById("feedback").textContent="Tubli! "+item.why;
+}else{
+buttons[i].classList.add("wrong");
+document.getElementById("feedback").textContent="Õige vastus on roheline. "+item.why;
+}
+document.getElementById("next").hidden=false;
+}
+function nextQuestion(){
+current++;
+if(current<questions.length){show();return;}
+document.getElementById("progress").textContent="Mäng on lõppenud!";
+document.getElementById("emoji").textContent="🏆";
+document.getElementById("question").textContent="Sinu tulemus: "+score+" / "+questions.length;
+document.getElementById("feedback").textContent="Aitäh! Harjutame koostööd iga päev.";
+document.getElementById("next").hidden=true;
+document.getElementById("answers").innerHTML='<button onclick="restart()">Mängi uuesti ↻</button>';
+}
+function restart(){current=0;score=0;show();}
+show();
+</script>
+</body>
+</html>
